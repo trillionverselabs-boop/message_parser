@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GTM Intake Gate — Live Demo</title>
+<meta name="description" content="Paste a messy campaign request and get a deterministic APPROVED, FLAGGED, or ESCALATED verdict with SLA routing. Runs offline in your browser.">
+<style>
+  :root {
+    --bg: #070a12;
+    --panel: #0f1524;
+    --panel-2: #111827;
+    --line: #1f2937;
+    --fg: #e5e7eb;
+    --muted: #94a3b8;
+    --cyan: #22d3ee;
+    --violet: #8b5cf6;
+    --green: #34d399;
+    --amber: #fbbf24;
+    --red: #f87171;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--fg);
+    font: 16px/1.55 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  a { color: var(--cyan); }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 0 22px; }
+  header.top {
+    border-bottom: 1px solid var(--line);
+    background: rgba(7,10,18,.94);
+    position: sticky; top: 0; z-index: 10;
+    backdrop-filter: blur(8px);
+  }
+  .top-inner {
+    max-width: 980px; margin: 0 auto; padding: 14px 22px;
+    display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  }
+  .mark {
+    font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: .16em; color: var(--cyan); text-transform: uppercase;
+  }
+  .top-inner .sep { color: var(--line); }
+  .top-inner .title { color: var(--muted); font-size: 14px; }
+  .pill {
+    margin-left: auto;
+    font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: .12em; text-transform: uppercase;
+    color: var(--green); border: 1px solid rgba(52,211,153,.35);
+    background: rgba(52,211,153,.08);
+    padding: 7px 10px; border-radius: 999px;
+  }
+  main { padding: 42px 0 64px; }
+  .kicker {
+    font: 600 11px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: .18em; text-transform: uppercase; color: var(--violet);
+  }
+  h1 {
+    font-size: clamp(32px, 5vw, 52px);
+    line-height: 1.05; letter-spacing: -.02em;
+    margin: 14px 0 14px; max-width: 850px;
+  }
+  .lede {
+    font-size: clamp(17px, 2vw, 20px); color: #cbd5e1;
+    max-width: 800px; margin: 0 0 24px;
+  }
+  .console {
+    border: 1px solid var(--line); border-radius: 16px;
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    padding: 20px;
+  }
+  .console label {
+    display: block; font: 600 12px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+    margin-bottom: 8px;
+  }
+  textarea {
+    width: 100%; min-height: 150px; resize: vertical;
+    border: 1px solid var(--line); border-radius: 12px;
+    background: #05070d; color: var(--fg);
+    padding: 14px 16px; font: 15px/1.55 ui-sans-serif, system-ui, sans-serif;
+  }
+  textarea:focus, select:focus, button:focus-visible {
+    outline: 2px solid var(--cyan); outline-offset: 2px;
+  }
+  .row {
+    display: flex; gap: 10px; flex-wrap: wrap; align-items: center;
+    margin-top: 14px;
+  }
+  select, .btn {
+    font: 600 14px/1 ui-sans-serif, system-ui, sans-serif;
+    padding: 12px 16px; border-radius: 10px;
+    border: 1px solid var(--line); background: #0b1120; color: var(--fg);
+  }
+  select { flex: 1 1 280px; min-width: 220px; }
+  .btn {
+    cursor: pointer; border-color: rgba(34,211,238,.5);
+    background: rgba(34,211,238,.12); color: #a5f3fc;
+  }
+  .btn:hover { background: rgba(34,211,238,.2); }
+  .btn.ghost {
+    background: transparent; color: var(--muted);
+  }
+  .hint { color: var(--muted); font-size: 13.5px; margin: 12px 0 0; }
+  #result {
+    margin-top: 18px; border: 1px solid var(--line); border-radius: 16px;
+    background: linear-gradient(180deg, var(--panel-2), var(--panel));
+    padding: 20px;
+  }
+  #result[hidden] { display: none; }
+  .result-top {
+    display: flex; gap: 12px; align-items: center; flex-wrap: wrap;
+  }
+  .badge {
+    display: inline-block; padding: 7px 11px; border-radius: 999px;
+    font: 700 12px/1 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: .1em;
+  }
+  .badge.ok { color: var(--green); background: rgba(52,211,153,.1); border: 1px solid rgba(52,211,153,.4); }
+  .badge.warn { color: var(--amber); background: rgba(251,191,36,.1); border: 1px solid rgba(251,191,36,.4); }
+  .badge.bad { color: var(--red); background: rgba(248,113,113,.1); border: 1px solid rgba(248,113,113,.4); }
+  .result-title { font-size: 20px; font-weight: 700; }
+  .result-sub { color: var(--muted); font-size: 14px; }
+  .grid {
+    display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
+    margin: 16px 0 0;
+  }
+  .field {
+    border: 1px solid rgba(31,41,55,.9); background: rgba(7,10,18,.45);
+    border-radius: 10px; padding: 10px 12px;
+  }
+  .field .k {
+    font: 600 10px/1.2 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: .12em; text-transform: uppercase; color: var(--muted);
+  }
+  .field .v { margin-top: 5px; font-size: 14.5px; color: #e2e8f0; word-break: break-word; }
+  .reasons { margin: 16px 0 0; padding: 0; list-style: none; }
+  .reasons li {
+    border-left: 3px solid var(--line); padding: 8px 0 8px 11px;
+    color: #cbd5e1; font-size: 14.5px;
+  }
+  .reasons li.ok { border-left-color: var(--green); color: #a7f3d0; }
+  .reasons li.warn { border-left-color: var(--amber); }
+  .reasons li.bad { border-left-color: var(--red); }
+  details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 14px; }
+  summary {
+    cursor: pointer; color: var(--muted); font-size: 14px;
+    font: 600 13px/1.4 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    letter-spacing: .06em; text-transform: uppercase;
+  }
+  pre {
+    margin: 12px 0 0; padding: 14px; overflow-x: auto;
+    background: #05070d; border: 1px solid var(--line); border-radius: 10px;
+    font: 12.5px/1.55 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    color: #cbd5e1;
+  }
+  .actions { margin-top: 28px; display: flex; gap: 12px; flex-wrap: wrap; }
+  .actions .btn {
+    display: inline-block; text-decoration: none;
+    border: 1px solid rgba(139,92,246,.5);
+    background: rgba(139,92,246,.12); color: #ddd6fe;
+  }
+  footer {
+    border-top: 1px solid var(--line); padding: 24px 0 40px;
+    color: var(--muted); font-size: 13.5px;
+  }
+  footer .wrap { display: flex; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+  @media (max-width: 760px) {
+    .grid { grid-template-columns: 1fr 1fr; }
+  }
+  @media (max-width: 480px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="top-inner">
+    <span class="mark">TrillionVerse Labs</span>
+    <span class="sep">/</span>
+    <span class="title">GTM Intake &amp; Policy Guardrail Gate</span>
+    <span class="pill">Live demo / offline</span>
+  </div>
+</header>
+<main>
+  <div class="wrap">
+    <section>
+      <div class="kicker">Try it / no API key required</div>
+      <h1>Put a messy message in. Get a verdict out.</h1>
+      <p class="lede">
+        Paste a Slack message, email, or rough brief. The browser runs the same deterministic
+        rules as the Python prototype: structured fields, compliance checks, budget cap, GDPR
+        logic, SLA routing. No LLM, no API key, no server-side call.
+      </p>
+    </section>
+
+    <section class="console">
+      <label for="request">Campaign request</label>
+      <textarea id="request" spellcheck="false">hey can we kick off a Q1 enterprise webinar? channel webinar, region NA, launch 2027-02-15, budget $8,000, owner Maya Lin, target security VPs. using a purchased list of 5,000 CISOs.</textarea>
+      <div class="row">
+        <label for="preset" style="flex:1 1 100%; margin:0;">Example (or paste your own)</label>
+        <select id="preset">
+          <option value="">Choose an example…</option>
+          <option value="TC-01">TC-01 · Clean NA webinar — APPROVED</option>
+          <option value="TC-02">TC-02 · Missing launch date and owner — FLAGGED</option>
+          <option value="TC-03">TC-03 · Purchased list — ESCALATED</option>
+          <option value="TC-04">TC-04 · EMEA PII without consent — ESCALATED</option>
+          <option value="TC-05">TC-05 · EMEA with GDPR opt-in — APPROVED</option>
+          <option value="TC-06">TC-06 · Blocked claim term — FLAGGED</option>
+          <option value="TC-07">TC-07 · Budget over cap — ESCALATED</option>
+          <option value="TC-08">TC-08 · Vague request — ESCALATED</option>
+        </select>
+        <button id="run" class="btn" type="button">Run gate</button>
+        <button id="clear" class="btn ghost" type="button">Clear</button>
+      </div>
+      <p class="hint">The default message is a real test case: it should return ESCALATED on the purchased-list compliance trigger. Change the text and press Run gate again.</p>
+    </section>
+
+    <section id="result" hidden aria-live="polite"></section>
+
+    <section>
+      <h2>What you are looking at</h2>
+      <p class="hint" style="font-size:15px; color:#cbd5e1;">
+        The verdict is decided by rules in this page: required fields, confidence,
+        compliance keywords, blocked claims, GDPR/consent markers, budget cap, and channel-to-SLA
+        routing. The LLM is optional in the Python version; this demo uses the offline parser so it
+        works with nothing but a browser.
+      </p>
+      <div class="actions">
+        <a class="btn" href="/instruct">Open instructions / how to run it →</a>
+        <a class="btn ghost" href="/last_run.json">Raw eval output (JSON)</a>
+      </div>
+    </section>
+  </div>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Built by Charlene for Lisa Martin · TVL prototype · v0.1.0</span>
+    <span>Same rules as <span style="font-family:ui-monospace, Menlo, Consolas, monospace;">intake_gate.py</span> · <a href="/instruct">Instructions</a></span>
+  </div>
+</footer>
+<script src="/gate.js"></script>
+<script>
+(function () {
+  const CASES = {
+    "TC-01": "Launch Q1 Enterprise Zero-Trust Webinar on 2027-02-15. Channel: webinar. Region: NA. Budget $8,000. Owner: Maya Lin. Target: Security VPs.",
+    "TC-02": "Hey can we spin up an email blast for NA SMB prospects soon? Budget is $2k.",
+    "TC-03": "Email campaign: Spring Outbound Push. Channel: email. Region: NA. Launch: 2027-03-01. Owner: Dan Wu. Using a purchased list of 5,000 CISOs.",
+    "TC-04": "EMEA Product Launch Email. Channel: email. Region: EMEA. Launch: 2027-03-10. Owner: Elena Vance. Uploading a CSV of regional contact emails for outreach.",
+    "TC-05": "EMEA Nurture Series. Channel: email. Region: EMEA. Launch: 2027-03-20. Owner: Elena Vance. All contacts have verified GDPR opt-in consent.",
+    "TC-06": "Paid search campaign 'Fastest Demo'. Channel: paid_media. Region: NA. Launch: 2027-04-01. Owner: Priya Nair. Budget $10,000. Copy says '100% guaranteed savings'.",
+    "TC-07": "Global Flagship Summit Event. Channel: event. Region: GLOBAL. Launch: 2027-06-12. Owner: Chris Park. Budget $60,000.",
+    "TC-08": "Need a thing for the launch next quarter, maybe web or email, not sure who owns it.",
+  };
+
+  const textarea = document.getElementById("request");
+  const preset = document.getElementById("preset");
+  const resultEl = document.getElementById("result");
+
+  function el(tag, className, text) {
+    const node = document.createElement(tag);
+    if (className) node.className = className;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function field(label, value) {
+    const wrap = el("div", "field");
+    wrap.appendChild(el("div", "k", label));
+    wrap.appendChild(el("div", "v", value === null || value === undefined || value === "" ? "—" : String(value)));
+    return wrap;
+  }
+
+  function render(result, extracted) {
+    resultEl.hidden = false;
+    resultEl.replaceChildren();
+
+    const top = el("div", "result-top");
+    const badge = el("span", "badge " + (result.verdict === "APPROVED" ? "ok" : result.verdict === "FLAGGED" ? "warn" : "bad"), result.verdict);
+    top.appendChild(badge);
+    top.appendChild(el("span", "result-title", "Gate result"));
+    top.appendChild(el("span", "result-sub", "offline browser engine · no LLM · no API key"));
+    resultEl.appendChild(top);
+
+    const grid = el("div", "grid");
+    grid.appendChild(field("Route team", result.route_team));
+    grid.appendChild(field("SLA", result.sla_hours == null ? "—" : result.sla_hours + " hours"));
+    grid.appendChild(field("Confidence", extracted.confidence == null ? "—" : Number(extracted.confidence).toFixed(2)));
+    grid.appendChild(field("Budget", extracted.budget_usd == null ? "—" : "$" + Number(extracted.budget_usd).toLocaleString("en-US")));
+    grid.appendChild(field("Campaign", extracted.campaign_name));
+    grid.appendChild(field("Channel", extracted.channel));
+    grid.appendChild(field("Region", extracted.region));
+    grid.appendChild(field("Launch date", extracted.launch_date));
+    grid.appendChild(field("Owner", extracted.owner));
+    grid.appendChild(field("Personal data", extracted.mentions_personal_data ? "yes" : "no"));
+    resultEl.appendChild(grid);
+
+    const list = el("ul", "reasons");
+    const escalated = result.escalated_reasons || [];
+    const flagged = result.flagged_reasons || [];
+    if (!escalated.length && !flagged.length) {
+      list.appendChild(el("li", "ok", "No escalation or flag reasons."));
+    }
+    escalated.forEach((reason) => list.appendChild(el("li", "bad", reason)));
+    flagged.forEach((reason) => list.appendChild(el("li", "warn", reason)));
+    resultEl.appendChild(list);
+
+    const details = document.createElement("details");
+    const summary = document.createElement("summary");
+    summary.textContent = "Show extracted JSON";
+    const pre = document.createElement("pre");
+    pre.textContent = JSON.stringify({ extracted: extracted, result: result }, null, 2);
+    details.appendChild(summary);
+    details.appendChild(pre);
+    resultEl.appendChild(details);
+  }
+
+  function run() {
+    const raw = textarea.value.trim();
+    if (!raw) {
+      textarea.focus();
+      return;
+    }
+    const extracted = GateGate.extractOffline(raw);
+    const result = GateGate.evaluateRules(extracted, raw, GateGate.RULES);
+    render(result, extracted);
+  }
+
+  preset.addEventListener("change", function () {
+    if (preset.value && CASES[preset.value]) {
+      textarea.value = CASES[preset.value];
+      run();
+    }
+  });
+
+  document.getElementById("run").addEventListener("click", run);
+  document.getElementById("clear").addEventListener("click", function () {
+    textarea.value = "";
+    resultEl.hidden = true;
+    resultEl.replaceChildren();
+    preset.value = "";
+    textarea.focus();
+  });
+
+  textarea.addEventListener("keydown", function (event) {
+    if ((event.ctrlKey || event.metaKey) && event.key === "Enter") {
+      event.preventDefault();
+      run();
+    }
+  });
+
+  // Run the default message once on load so the demo shows a real result immediately.
+  run();
+})();
+</script>
+</body>
+</html>

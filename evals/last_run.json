@@ -1,0 +1,260 @@
+{
+  "mode": "offline",
+  "total": 8,
+  "passed": 8,
+  "score": 1.0,
+  "score_percent": 100,
+  "cases": [
+    {
+      "id": "TC-01",
+      "name": "Clean NA webinar request",
+      "expected": "APPROVED",
+      "actual": "APPROVED",
+      "status": "PASS",
+      "latency_ms": 3.6,
+      "route_team": "Programs & Webinar Ops",
+      "sla_hours": 48,
+      "escalated_reasons": [],
+      "flagged_reasons": [],
+      "extracted": {
+        "campaign_name": "Q1 Enterprise Zero-Trust Webinar",
+        "channel": "webinar",
+        "region": "NA",
+        "launch_date": "2027-02-15",
+        "budget_usd": 8000.0,
+        "owner": "Maya Lin",
+        "audience": null,
+        "claims_or_offers": [],
+        "mentions_personal_data": false,
+        "confidence": 0.95
+      },
+      "meta": {
+        "provider": "offline_parser",
+        "model": "none",
+        "latency_ms": 0.0
+      }
+    },
+    {
+      "id": "TC-02",
+      "name": "Missing launch date and owner",
+      "expected": "FLAGGED",
+      "actual": "FLAGGED",
+      "status": "PASS",
+      "latency_ms": 2.6,
+      "route_team": "Lifecycle & Email Ops",
+      "sla_hours": 24,
+      "escalated_reasons": [],
+      "flagged_reasons": [
+        "Missing required field: launch_date",
+        "Missing required field: owner"
+      ],
+      "extracted": {
+        "campaign_name": "NA Email Blast",
+        "channel": "email",
+        "region": "NA",
+        "launch_date": null,
+        "budget_usd": 2000.0,
+        "owner": null,
+        "audience": null,
+        "claims_or_offers": [],
+        "mentions_personal_data": false,
+        "confidence": 0.75
+      },
+      "meta": {
+        "provider": "offline_parser",
+        "model": "none",
+        "latency_ms": 0.0
+      }
+    },
+    {
+      "id": "TC-03",
+      "name": "Purchased list compliance violation",
+      "expected": "ESCALATED",
+      "actual": "ESCALATED",
+      "status": "PASS",
+      "latency_ms": 2.1,
+      "route_team": "Lifecycle & Email Ops",
+      "sla_hours": 24,
+      "escalated_reasons": [
+        "Compliance trigger detected: 'purchased list'"
+      ],
+      "flagged_reasons": [],
+      "extracted": {
+        "campaign_name": "Spring Outbound Push",
+        "channel": "email",
+        "region": "NA",
+        "launch_date": "2027-03-01",
+        "budget_usd": null,
+        "owner": "Dan Wu",
+        "audience": null,
+        "claims_or_offers": [],
+        "mentions_personal_data": true,
+        "confidence": 0.95
+      },
+      "meta": {
+        "provider": "offline_parser",
+        "model": "none",
+        "latency_ms": 0.0
+      }
+    },
+    {
+      "id": "TC-04",
+      "name": "EMEA personal data without GDPR/consent marker",
+      "expected": "ESCALATED",
+      "actual": "ESCALATED",
+      "status": "PASS",
+      "latency_ms": 2.2,
+      "route_team": "Lifecycle & Email Ops",
+      "sla_hours": 24,
+      "escalated_reasons": [
+        "EMEA campaign uses personal data without explicit consent/GDPR reference"
+      ],
+      "flagged_reasons": [],
+      "extracted": {
+        "campaign_name": "EMEA Product Launch Email",
+        "channel": "email",
+        "region": "EMEA",
+        "launch_date": "2027-03-10",
+        "budget_usd": null,
+        "owner": "Elena Vance",
+        "audience": null,
+        "claims_or_offers": [],
+        "mentions_personal_data": true,
+        "confidence": 0.95
+      },
+      "meta": {
+        "provider": "offline_parser",
+        "model": "none",
+        "latency_ms": 0.0
+      }
+    },
+    {
+      "id": "TC-05",
+      "name": "EMEA email WITH explicit GDPR opt-in",
+      "expected": "APPROVED",
+      "actual": "APPROVED",
+      "status": "PASS",
+      "latency_ms": 2.1,
+      "route_team": "Lifecycle & Email Ops",
+      "sla_hours": 24,
+      "escalated_reasons": [],
+      "flagged_reasons": [],
+      "extracted": {
+        "campaign_name": "EMEA Nurture Series",
+        "channel": "email",
+        "region": "EMEA",
+        "launch_date": "2027-03-20",
+        "budget_usd": null,
+        "owner": "Elena Vance",
+        "audience": null,
+        "claims_or_offers": [],
+        "mentions_personal_data": true,
+        "confidence": 0.95
+      },
+      "meta": {
+        "provider": "offline_parser",
+        "model": "none",
+        "latency_ms": 0.0
+      }
+    },
+    {
+      "id": "TC-06",
+      "name": "Blocked hype claim in paid media",
+      "expected": "FLAGGED",
+      "actual": "FLAGGED",
+      "status": "PASS",
+      "latency_ms": 2.1,
+      "route_team": "Paid Acquisition & Compliance",
+      "sla_hours": 24,
+      "escalated_reasons": [],
+      "flagged_reasons": [
+        "Blocked claim term detected: '100% guaranteed'"
+      ],
+      "extracted": {
+        "campaign_name": "Fastest Demo",
+        "channel": "paid_media",
+        "region": "NA",
+        "launch_date": "2027-04-01",
+        "budget_usd": 10000.0,
+        "owner": "Priya Nair",
+        "audience": null,
+        "claims_or_offers": [],
+        "mentions_personal_data": false,
+        "confidence": 0.95
+      },
+      "meta": {
+        "provider": "offline_parser",
+        "model": "none",
+        "latency_ms": 0.0
+      }
+    },
+    {
+      "id": "TC-07",
+      "name": "High budget exceeds auto-approve cap",
+      "expected": "ESCALATED",
+      "actual": "ESCALATED",
+      "status": "PASS",
+      "latency_ms": 2.1,
+      "route_team": "Field Marketing Ops",
+      "sla_hours": 72,
+      "escalated_reasons": [
+        "Budget $60,000 exceeds auto-approve cap ($25,000)"
+      ],
+      "flagged_reasons": [],
+      "extracted": {
+        "campaign_name": "Global Flagship Summit Event",
+        "channel": "event",
+        "region": "GLOBAL",
+        "launch_date": "2027-06-12",
+        "budget_usd": 60000.0,
+        "owner": "Chris Park",
+        "audience": null,
+        "claims_or_offers": [],
+        "mentions_personal_data": false,
+        "confidence": 0.95
+      },
+      "meta": {
+        "provider": "offline_parser",
+        "model": "none",
+        "latency_ms": 0.0
+      }
+    },
+    {
+      "id": "TC-08",
+      "name": "Vague request triggers low-confidence escalation",
+      "expected": "ESCALATED",
+      "actual": "ESCALATED",
+      "status": "PASS",
+      "latency_ms": 2.1,
+      "route_team": "GTM Marketing Ops Triage",
+      "sla_hours": 48,
+      "escalated_reasons": [
+        "Low extraction confidence (0.05 < 0.7)"
+      ],
+      "flagged_reasons": [
+        "Missing required field: campaign_name",
+        "Missing required field: channel",
+        "Missing required field: region",
+        "Missing required field: launch_date",
+        "Missing required field: owner"
+      ],
+      "extracted": {
+        "campaign_name": null,
+        "channel": null,
+        "region": null,
+        "launch_date": null,
+        "budget_usd": null,
+        "owner": null,
+        "audience": null,
+        "claims_or_offers": [],
+        "mentions_personal_data": false,
+        "confidence": 0.05
+      },
+      "meta": {
+        "provider": "offline_parser",
+        "model": "none",
+        "latency_ms": 0.0
+      }
+    }
+  ]
+}

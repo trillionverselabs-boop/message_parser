@@ -1,0 +1,62 @@
+# Deterministic policy, SLA, and routing rules for GTM Intake Gate.
+# Edit these without touching Python or LLM prompts.
+
+confidence:
+  min_auto_approve: 0.70
+
+thresholds:
+  max_auto_approve_budget_usd: 25000
+
+required_fields:
+  - campaign_name
+  - channel
+  - region
+  - launch_date
+  - owner
+
+compliance:
+  # Any match forces ESCALATED (human + legal/secops sign-off)
+  escalate_keywords:
+    - "purchased list"
+    - "scraped emails"
+    - "guaranteed roi"
+    - "unverified benchmark"
+    - "hipaa"
+    - "no opt-in"
+
+  # Any match forces FLAGGED (copy/brand QA before launch)
+  blocked_claim_terms:
+    - "100% guaranteed"
+    - "risk-free"
+    - "number one in the world"
+    - "best-in-class"
+
+  # Required markers when EMEA/GLOBAL + mentions_personal_data is true
+  gdpr_markers:
+    - "gdpr"
+    - "opt-in"
+    - "consent"
+    - "legitimate interest"
+
+sla_routing:
+  email:
+    team: "Lifecycle & Email Ops"
+    sla_hours: 24
+  webinar:
+    team: "Programs & Webinar Ops"
+    sla_hours: 48
+  paid_media:
+    team: "Paid Acquisition & Compliance"
+    sla_hours: 24
+  event:
+    team: "Field Marketing Ops"
+    sla_hours: 72
+  web:
+    team: "Web & Conversion Ops"
+    sla_hours: 48
+  content:
+    team: "Content & Editorial Ops"
+    sla_hours: 48
+  default:
+    team: "GTM Marketing Ops Triage"
+    sla_hours: 48
